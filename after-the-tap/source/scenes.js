@@ -124,8 +124,25 @@ rag:['A robot opens the policy file before answering a refund question',
  say(86,28,'Can I get a refund?',66,104)+say(196,74,'Page 4 says yes',226,106)+tag(410,62,'Your documents')+tag(312,210,'Found page')+tag(236,256,'LLM')],
 training:['A chef teaches a robot by showing examples of good replies on a board',
  R(126,34,212,124,'#2F6B52',6)+T(232,60,'Good replies',16,YE)+T(140,88,'“Momos on the way!”',15,W,'start')+T(140,112,'“Extra chutney? Done.”',15,W,'start')+T(140,136,'“Sorry! Fixing it now.”',15,W,'start')+
- man(94,232,{chef:1,k:1,c:W,R:[34,-88]})+bot(408,232,{L:[-40,-52]})+R(300,184,94,12,W,4)+P('M312 196V230M382 196V230')+page(322,166,40,18,1)+tag(214,184,'Your examples')+tag(408,72,'Base model')+tag(94,256,'Fine-tuning')]
+ man(94,232,{chef:1,k:1,c:W,R:[34,-88]})+bot(408,232,{L:[-40,-52]})+R(300,184,94,12,W,4)+P('M312 196V230M382 196V230')+page(322,166,40,18,1)+tag(214,184,'Your examples')+tag(408,72,'Base model')+tag(94,256,'Fine-tuning')],
+'how-llms':['A robot waiter reads half a sentence and weighs up which word comes next',
+ man(60,232,{k:1,c:YE,long:1,R:[36,-60]})+say(112,30,'One plate of steamed…',64,104)+bot(196,232,{R:[48,-66]})+R(268,70,196,126,W,6)+
+ [['momos',116,GR,96],['rice',50,YE,126],['corn',28,OR,156],['shoes',5,PK,186]].map(([t,w,c,y])=>T(328,y-3,t,16,K,'end')+R(338,y-17,w,16,c,3,3)).join('')+tag(366,62,'Next word?')+tag(196,256,'LLM')],
+'model-school':['A robot reads a tower of books, then a chef tastes its cooking and gives a thumbs up',
+ books(18,232,7,60)+books(26,172,6,52)+bot(180,232,{L:[-46,-52]})+P('M236 40V226','none',4)+bot(300,232,{R:[42,-52]})+plate(362,178,.9)+man(424,232,{chef:1,k:2,c:W,L:[-38,-70]})+say(396,42,'This one is better',420,72)+
+ tag(110,256,'1. Read a lot')+tag(360,256,'2. Get feedback')],
+'context':['A robot waiter with a tray holding house rules, the chat so far, and a new message',
+ bot(74,232,{R:[60,-52]})+R(126,176,330,14,OR,5)+P('M160 190V232M422 190V232')+page(140,104,68,70,4,YE)+page(222,86,68,88,6,W)+page(304,118,60,56,3,BL)+page(378,132,64,42,2,PK)+
+ tag(172,76,'House rules')+tag(292,54,'Chat so far')+tag(334,220,'Context window')+tag(412,97,'Your message')+tag(74,256,'Model')],
+'agent-run':['A robot writes a slip, a runner carries it to a shop and brings the answer back',
+ bot(76,232,{R:[50,-58]})+page(118,146,38,40,2,YE)+man(262,226,{k:0,c:GR,cap:OR,L:[-46,-60],R:[46,-60]})+arrow(164,140,212,140)+arrow(212,206,150,206)+shop(352,112,112,120,'Shop 12',PK)+R(384,172,48,60,BL,3)+arrow(312,158,344,158)+
+ say(110,34,'Is Shop 12 open?',80,86)+say(286,66,'Yes, till 9!',264,100)+tag(76,256,'Model')+tag(262,256,'Program')+tag(408,256,'Tool')],
+'ai-system':['A robot works between two checkpoints, with an order book behind it',
+ man(40,232,{k:1,c:BL,long:1,s:.9,R:[32,-60]})+[116,356].map(x=>R(x,112,16,120,OR,3)+R(x-12,96,40,26,YE,5)+tick(x+8,110)).join('')+bot(240,232,{L:[-48,-62],R:[48,-62]})+page(162,142,36,34,2)+page(286,142,36,34,2,GR)+
+ arrow(76,190,108,190)+arrow(376,190,408,190)+man(442,232,{k:3,c:PK,s:.9})+R(196,28,88,40,W,4)+T(240,54,'Order 482',15)+P('M240 68V84','none',4)+tag(116,76,'Check in')+tag(364,76,'Check out')+tag(240,256,'Model')+tag(442,256,'Human help')]
 };
+const art=require('./jobs-art.js')({R,P,C,T,man,bot,plate,pot,page,tick,phone,dump,arrow,K,W,PK,OR,YE,BL,GR,LI,BR,o});
+exports.portrait=id=>{if(!art[id])throw Error('art '+id);return `<svg class="scene pt" viewBox="0 0 240 170" aria-hidden="true"><rect width="240" height="150" class="wall"/><rect y="150" width="240" height="20" class="floor"/><path d="M0 150H240" ${o()}/>${art[id]}</svg>`};
 exports.scene=id=>{const s=scenes[id];if(!s)throw Error('scene '+id);return `<svg class="scene" viewBox="0 0 480 280" role="img" aria-label="${s[0]}"><rect width="480" height="232" class="wall"/><rect y="232" width="480" height="48" class="floor"/><path d="M0 232H480" ${o()}/>${s[1]}</svg>`};
 exports.strip=[
  ['internet','Riya is hungry','She is on her sofa and taps Order. Her tap speeds down a road called the internet, all the way to MomoRush.'],

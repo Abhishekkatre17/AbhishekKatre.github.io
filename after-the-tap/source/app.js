@@ -78,6 +78,30 @@ $$('.steps input').forEach(function(x){x.checked=!!ticks[x.id];x.addEventListene
 $$('.copy').forEach(function(b){b.onclick=function(){var t=b.nextElementSibling.textContent;function ok(y){b.textContent=y?'Copied':'Select the text to copy';setTimeout(function(){b.textContent='Copy'},1800)}
  function old(){var a=D.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity=0;D.body.appendChild(a);a.select();var y=false;try{y=D.execCommand('copy')}catch(x){}a.remove();ok(y)}
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){ok(true)},old);else old()}});
+// next-word game
+var nw=$('.nw');if(nw){var ns=$('.nws span',nw),n0=ns.textContent,rs=$$('.nwo',nw),ni=0;
+ var nshow=function(){rs.forEach(function(r,i){r.hidden=i!==ni});$('.nwe',nw).hidden=ni<rs.length;$('u',nw).hidden=ni>=rs.length};nshow();
+ nw.addEventListener('click',function(ev){var x=ev.target.closest('button');if(!x)return;
+  if(x.className==='nwr'){ni=0;ns.textContent=n0}else{ns.textContent+=' '+x.dataset.w+rs[ni].dataset.pre;ni++}nshow();
+  var f=ni<rs.length?$('button',rs[ni]):$('.nwr',nw);f.focus({preventScroll:true})})}
+// agent run
+var tr=$('.trace');if(tr){var tl=$$('li',tr),tn=$('.tn',tr),ti=1;
+ var tshow=function(){tl.forEach(function(l,i){l.hidden=i>=ti});tn.textContent=ti<tl.length?'Next turn':'Run it again'};tshow();
+ $('ol',tr).setAttribute('aria-live','polite');tn.onclick=function(){ti=ti<tl.length?ti+1:1;tshow()}}
+// spot the slip, one card at a time
+var gm=$('.game');if(gm){var gq=$$('.quiz',gm),gn=$('.gn',gm),gi=0,gs=function(){gq.forEach(function(q,i){q.hidden=i!==gi});gn.textContent=gi<gq.length-1?'Next one':'Play again'};gs();
+ gn.onclick=function(){gi=(gi+1)%gq.length;if(!gi)gq.forEach(function(q){$('.ans',q).classList.remove('show');$$('button',q).forEach(function(x){x.classList.remove('right','wrong')})});gs();gm.scrollIntoView()}}
+$('.ct').onclick=function(){$$('#check-ai .steps input').forEach(function(x){if(x.checked){x.checked=false;x.dispatchEvent(new Event('change'))}})};
+// job picker
+var chips=$$('.chips button'),jl=$$('.jg a'),pr=$('.pr');
+chips.forEach(function(c){c.onclick=function(){var on=c.getAttribute('aria-pressed')==='true',sel=chips.filter(function(x){return x.getAttribute('aria-pressed')==='true'});
+ if(!on&&sel.length>2)sel[0].setAttribute('aria-pressed','false');c.setAttribute('aria-pressed',on?'false':'true');
+ sel=chips.filter(function(x){return x.getAttribute('aria-pressed')==='true'}).map(function(x){return x.dataset.k});
+ pr.textContent='';if(!sel.length)return;
+ var best=jl.map(function(l,i){var f=l.dataset.fun.split(' '),s=0;sel.forEach(function(k){var p=f.indexOf(k);if(p>-1)s+=p?2:3});return {l:l,s:s,i:i}}).filter(function(x){return x.s}).sort(function(p,q){return q.s-p.s||p.i-q.i}).slice(0,3);
+ pr.appendChild(D.createTextNode('Start by reading about: '));
+ best.forEach(function(x){var n=D.createElement('a');n.href=x.l.getAttribute('href');n.textContent=$('b',x.l).textContent;pr.appendChild(n)});
+ pr.appendChild(D.createTextNode('A nudge, not a verdict. Most people try a few.'))}});
 var ex=$$('.ex li'),exm=$('.exm');ex.forEach(function(l,i){l.hidden=i>5});exm.hidden=false;exm.onclick=function(){ex.forEach(function(l){l.hidden=false});exm.hidden=true};
 // words
 var rows=$$('.gloss dl div'),f=$('#find'),more=$('.wm'),none=$('.none'),all=false,few=18;

@@ -1,4 +1,5 @@
-const fs=require('fs');const {lines,lessons,meeting,tools}=require('./content.js');const {examples,guides}=require('./extras.js');const {scene,strip}=require('./scenes.js');
+const fs=require('fs');const {lines,lessons,meeting,tools}=require('./content.js');const {examples,guides}=require('./extras.js');const {scene,strip,portrait}=require('./scenes.js');
+const ai=require('./ai2.js'),{groups,jobs,fun,relay}=require('./jobs.js');lines.push(ai.line);lessons.push(...ai.aiLessons);meeting.push(...ai.aiMeeting);Object.assign(examples,ai.aiExamples);
 const b64=p=>fs.readFileSync(p).toString('base64');
 const e=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const L=id=>lines.find(x=>x.id===id), T=id=>lessons.find(x=>x.id===id);
@@ -64,14 +65,54 @@ const lessonHtml=(l,i)=>{const ln=L(l.line),nx=lessons[i+1],pv=lessons[i-1];retu
 <div class="wrap body">
 <figure class="story">${scene(l.id)}<figcaption><h2>At MomoRush</h2><p>${e(l.story)}</p></figcaption></figure>
 <h2>Picture it</h2>${fig(l.fig)}
+${l.demo?nextWord():''}${l.trace?traceHtml():''}
 <h2>What to know</h2><dl class="points">${l.points.map(([h,t])=>`<div><dt>${e(h)}</dt><dd>${e(t)}</dd></div>`).join('')}</dl>
 ${l.repo?repo(l.repo):''}
 <h2>Watch</h2><div class="vids">${l.vids.map(([id,t,by,m,why])=>`<a class="vid" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><span class="vt"><b>${e(t)}</b><span class="by">${e(by)}, ${e(m)}</span><span class="why">${e(why)}</span></span></a>`).join('')}</div>
-<h2>Words you will hear</h2><dl class="words">${l.words.map(([w,d])=>`<div><dt>${e(w)}</dt><dd>${e(d)}</dd></div>`).join('')}</dl>${l.tools?`<h2>Go and poke at it</h2>${l.tools.map(toolCard).join('')}`:''}${guideLink(l)}
+<h2>Words you will hear</h2><dl class="words">${l.words.map(([w,d])=>`<div><dt>${e(w)}</dt><dd>${e(d)}</dd></div>`).join('')}</dl>${l.tools?`<h2>Go and poke at it</h2>${l.tools.map(toolCard).join('')}`:''}${guideLink(l)}${jobLink(l)}
 <section class="quiz" data-a="${l.quiz[2]}"><h2>Quick check</h2><p class="q">${e(l.quiz[0])}</p><div class="opts">${l.quiz[1].map((o,j)=>`<button type="button" data-i="${j}">${e(o)}</button>`).join('')}</div><p class="ans" aria-live="polite"><span></span>${e(l.quiz[3])}</p></section>
 <nav class="next" aria-label="Lesson"><button type="button" class="btn done" data-done="${l.id}" data-next="${nx?nx.id:'map'}">${nx?`Got it, next: ${e(nx.title)}`:'Got it, back to the map'}</button>${pv?`<a href="#${pv.id}">Previous: ${e(pv.title)}</a>`:''}</nav>
 </div></article>`};
 
+const K=require('./code.js'),CC='#C6E84A';
+const codeBlock=c=>`<div class="code"><pre><code>${e(c)}</code></pre></div>`;
+const codePages=[['learn-code','Learn to code, step by step','Six stages. Move on when you pass the checkpoint, not when the calendar says so.'],['read-code','Read code like a sentence','Nine ideas. They cover most of what you will see in any program.'],['check-ai','Check what the AI wrote','A game, a checklist, and prompts that make the AI check itself.']];
+const codeBody=[
+()=>`<h2>Is it still worth learning?</h2><p>Yes, but the job has changed. You will type less and judge more. Think of AI as a very fast cook who never tastes the food. Somebody has to know what good tastes like, and that is the part you are learning.</p>
+<h2>Where to begin</h2><p>Start with Python. It reads almost like English, and it is used for data and AI. If you mainly want to make web pages, start with HTML, CSS and JavaScript instead. The ideas carry over, so you cannot pick wrong.</p>
+<h2>The six stages</h2><ol class="steps path">${K.path.map((p,n)=>`<li><input type="checkbox" id="learn-code-${n}"><div><label for="learn-code-${n}">${n+1}. ${e(p.t)}</label><p class="wk">${e(p.w)}</p><p>${e(p.learn)}</p><p><b>Build:</b> ${e(p.make)}</p><p class="cp"><b>Checkpoint</b> ${e(p.pass)}</p></div></li>`).join('')}</ol><p class="small">The weeks are a rough guess for about five hours a week. Slower is fine.</p>
+<h2>Using AI without fooling yourself</h2><div class="vs"><div><h3>Helps you learn</h3><ul>${K.useAi.good.map(x=>`<li>${e(x)}</li>`).join('')}</ul></div><div><h3>Feels fast, teaches little</h3><ul>${K.useAi.bad.map(x=>`<li>${e(x)}</li>`).join('')}</ul></div></div>
+<h2>Free places to start</h2><ul class="frees">${K.start.map(s=>`<li><a href="${s.u}" target="_blank" rel="noopener">${e(s.n)}</a><b>${e(s.k)}</b><span>${e(s.t)}</span></li>`).join('')}</ul>
+<h2>Watch</h2>${vidCard(['v4F1gFy-hqg','Software Fundamentals Matter More Than Ever','Matt Pocock, AI Engineer','18 min, 2026','Why knowing the basics makes AI more useful, not less. Made for developers, so come back to it around stage 5.'])}`,
+()=>`<p class="intro">You do not have to memorise these. Read the code, read the sentence, then look again. The snippets are Python.</p><ol class="ideas">${K.ideas.map(([n,c,t,s],i)=>`<li><h2>${i+1}. ${e(n)}</h2>${codeBlock(c)}<p>${e(t)}</p><p class="slip"><b>Where AI slips:</b> ${e(s)}</p></li>`).join('')}</ol><div class="win"><b>Try it now</b><br>Copy any snippet into <a href="https://pythontutor.com/visualize.html" target="_blank" rel="noopener">Python Tutor</a> and step through it. The first two run as they are. Others need the missing pieces, and working out which ones is good practice.</div>`,
+()=>`<h2>Spot the slip</h2><p>An AI was asked for each of these. Every one looks tidy. Read the request, then the code. What is wrong, if anything?</p>
+<div class="game">${K.slips.map((s,i)=>`<section class="quiz" data-a="${s.a}"><h3>${i+1} of ${K.slips.length}</h3><p class="q">${e(s.ask)}</p>${codeBlock(s.code)}<div class="opts">${s.o.map((o,j)=>`<button type="button" data-i="${j}">${e(o)}</button>`).join('')}</div><p class="ans" aria-live="polite"><span></span>${e(s.why)}</p></section>`).join('')}<p class="gb"><button type="button" class="btn gn">Next one</button></p></div>
+<h2>How careful do you need to be?</h2><ul class="risk">${K.risk.map(([a,t,c])=>`<li style="background:${c}"><b>${e(a)}</b>${e(t)}</li>`).join('')}</ul>
+<h2>The checklist</h2><p>Tick these off each time. The ticks stay on this device.</p>${(n=>K.checks.map(([h,l])=>`<h3 class="ch">${e(h)}</h3><ol class="steps">${l.map(([t,d])=>{n++;return `<li><input type="checkbox" id="check-ai-${n}"><div><label for="check-ai-${n}">${e(t)}</label><p>${e(d)}</p></div></li>`}).join('')}</ol>`).join(''))(0)}<button type="button" class="more ct">Clear the ticks</button>
+<h2>Prompts worth keeping</h2>${K.prompts.map(([h,t])=>`<h3 class="ch">${e(h)}</h3><div class="code wrapc"><button type="button" class="copy">Copy</button><pre><code>${e(t)}</code></pre></div>`).join('')}
+<p class="warn">An AI checking an AI helps, but both can miss the same thing. You are the last checkpoint.</p>`];
+const codeHtml=([id,t,s],i)=>{const nx=codePages[i+1];return `<article class="lesson guide job" id="${id}" style="--c:${CC}" tabindex="-1" aria-labelledby="h-${id}"><header><div class="wrap"><a class="tomap" href="#code">Back to learning to code</a><div class="jh"><div><p class="where">Part ${i+1} of 3</p><h1 id="h-${id}">${e(t)}</h1><p class="one">${e(s)}</p></div>${portrait(id)}</div></div></header><div class="wrap body">${codeBody[i]()}<nav class="next" aria-label="Learn to code"><a class="btn" href="#${nx?nx[0]:'code'}">${nx?`Next: ${e(nx[1])}`:'Back to learning to code'}</a></nav></div></article>`};
+const J=id=>{const j=jobs.find(x=>x.id===id);if(!j)throw Error('job '+id);return j},jc=j=>groups.find(g=>g.id===j.g).color;
+const playBig='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
+const vidCard=([id,t,by,m,why])=>`<a class="vid" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><span class="play" aria-hidden="true">${playBig}</span><span class="vt"><b>${e(t)}</b><span class="by">${e(by)}, ${e(m)}</span><span class="why">${e(why)}</span></span></a>`;
+const codeWord=['Almost none','A little','Quite a bit','Most of the day'];
+const jobHtml=(j,i)=>{const nx=jobs[i+1],m=J(j.mix[0]),g=guides.find(x=>x.id===j.guide);if(j.guide&&!g)throw Error(j.guide);return `
+<article class="lesson guide job" id="${j.id}" style="--c:${jc(j)}" tabindex="-1" aria-labelledby="h-${j.id}">
+<header><div class="wrap"><a class="tomap" href="#jobs">Back to all jobs</a><div class="jh"><div><p class="where">${e(groups.find(x=>x.id===j.g).name)}</p><h1 id="h-${j.id}">${e(j.title)}</h1><p class="one">${e(j.one)}</p></div>${portrait(j.id)}</div></div></header>
+<div class="wrap body"><p class="also"><b>Also called:</b> ${e(j.also)}</p>
+<h2>At MomoRush</h2><p>${e(j.at)}</p>
+<h2>A normal day</h2><ol class="day">${j.day.map(x=>`<li>${e(x)}</li>`).join('')}</ol>
+<dl class="facts"><div><dt>What they make</dt><dd>${e(j.makes)}</dd></div><div><dt>How much code?</dt><dd><span class="cm" aria-hidden="true">${[1,2,3].map(n=>`<i${j.code>=n?' class="f"':''}></i>`).join('')}</span>${codeWord[j.code]}</dd></div><div><dt>Tools you will hear about</dt><dd>${j.tools.map(e).join(' · ')}</dd></div><div><dt>You may like it if you enjoy</dt><dd>${j.fun.map(f=>e(fun.find(x=>x[0]===f)[1].toLowerCase().replace(/\bai\b/,'AI'))).join(', or ')}</dd></div></dl>
+${j.senior?'<p class="warn">Usually not a first job. People grow into it after some years of building.</p>':''}
+<h2>Easily mixed up with</h2><p class="mx"><b>${e(m.title)}.</b> ${e(j.mix[1])} <a href="#${m.id}">See that job</a></p>
+<div class="win"><b>Try it this weekend</b><br>${e(j.first)}${g?` <a href="#${g.id}">Open the guide: ${e(g.title)}</a>`:''}</div>
+${j.vid?`<h2>Watch</h2>${vidCard(j.vid)}`:''}
+<h2>Learn the ideas behind it</h2><p class="rel2">${j.stops.map(s=>`<a href="#${s}">${e(T(s).title)}</a>`).join('')}</p>
+<p class="docs"><a href="https://roadmap.sh/${j.road}" target="_blank" rel="noopener">See the full learning path on roadmap.sh</a> It is long. Nobody knows all of it on day one.</p>
+<nav class="next" aria-label="Jobs"><a class="btn" href="#${nx?nx.id:'jobs'}">${nx?`Next job: ${e(nx.title)}`:'Back to all jobs'}</a></nav></div></article>`};
+const jobLink=l=>{const js=jobs.filter(j=>j.stops.includes(l.id));return js.length?`<p class="who"><b>Who does this for a living?</b> ${js.map(j=>`<a href="#${j.id}">${e(j.title)}</a>`).join('')}</p>`:''};
+const nextWord=()=>`<h2>Be the language model</h2><p>Pick the next word. The bars show how likely each one is.</p><div class="nw"><p class="nws" aria-live="polite"><span>${e(ai.nextword[0][0])}</span> <u></u></p>${ai.nextword.map(([t,o],i)=>`<div class="nwo" data-pre="${e(ai.nextword[i+1]?ai.nextword[i+1][0]:'.')}">${o.map(([w,p])=>`<button type="button" data-w="${e(w)}"><span>${e(w)}</span><i style="width:${p}%"></i><b>${p}%</b></button>`).join('')}</div>`).join('')}<p class="nwe">That is the whole trick: score the options, pick one, repeat. A real model does it over a huge list of tokens, and works out every score again after each pick. <button type="button" class="nwr">Start over</button></p></div><p class="small">We made these numbers up to show the idea.</p>`;
+const traceHtml=()=>`<h2>Watch one run, turn by turn</h2><div class="trace"><ol>${ai.trace.map(([w,t])=>`<li class="t-${w.toLowerCase()}"><b>${w}</b><span>${e(t)}</span></li>`).join('')}</ol><button type="button" class="btn tn">Next turn</button></div>`;
 const seen=new Set(),gloss=[];
 lessons.forEach(l=>l.words.forEach(([w,d])=>{const k=w.toLowerCase();if(seen.has(k))return;seen.add(k);gloss.push([w,d,l.id])}));
 [['API','A fixed list of things one piece of software lets another ask for.','api'],['Frontend','Everything you can see and touch in an app.','frontend'],['Backend','The hidden part that checks rules and makes decisions.','backend'],['Database','Organised storage an app can search and update.','database'],['Git','A save history for code.','git'],['GitHub','A website where teams store and review code.','github'],['HTML','The structure of a web page.','frontend'],['CSS','The styling of a web page.','frontend'],['JavaScript','The language that makes web pages react.','frontend'],['React','A popular toolkit for building web screens.','frontend'],['Cloud','Computers you rent over the internet.','cloud'],['System design','Choosing the parts of a system and how they connect.','system-design']].forEach(g=>{if(!seen.has(g[0].toLowerCase()))gloss.push(g)});
@@ -87,7 +128,7 @@ const html=`<!doctype html>
 @font-face{font-family:Onest;font-weight:100 900;src:url(data:font/woff2;base64,${b64('node_modules/@fontsource-variable/onest/files/onest-latin-wght-normal.woff2')}) format('woff2')}
 ${fs.readFileSync('style.css','utf8')}</style></head><body>
 <script>document.documentElement.className='js'</script>
-<header class="top"><div class="wrap"><a class="logo" href="#home">After the Tap</a><nav><a href="#story">Story</a><a href="#map">Map</a><a href="#guides">Guides</a><a class="wide" href="#decoder">Decoder</a><a class="wide" href="#toolbox">Tools</a><a href="#words">Words</a></nav></div></header>
+<header class="top"><div class="wrap"><a class="logo" href="#home">After the Tap</a><nav><a class="wide" href="#story">Story</a><a href="#map">Map</a><a href="#jobs">Jobs</a><a href="#code">Code</a><a href="#guides">Guides</a><a class="wide" href="#decoder">Decoder</a><a class="wide" href="#toolbox">Tools</a><a class="wide" href="#words">Words</a></nav></div></header>
 <main>
 <div id="home" class="homeview">
 <section class="hero"><div class="wrap">
@@ -100,9 +141,17 @@ ${fs.readFileSync('style.css','utf8')}</style></head><body>
 </div></section>
 <section id="story" class="strip"><div class="wrap sh"><div><h2>The story in eight pictures</h2><p class="lead">Meet Riya, who just wants momos. The dark labels are the tech words.</p></div><p class="sb"><button type="button" data-d="-1" aria-label="Previous picture"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-d="1" aria-label="Next picture"><svg class="ic" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></p></div>
 <ol tabindex="0" aria-label="Picture story">${strip.map(([id,h,t],i)=>`<li style="--c:${L(T(id).line).color}">${scene(id)}<div><h3>${i+1}. ${e(h)}</h3><p>${e(t)}</p><a href="#${id}">Learn about ${id==='internet'?'the internet':id==='scaling'?'load balancers':e(T(id).title)}</a></div></li>`).join('')}</ol></section>
-<section id="map" class="map"><div class="wrap"><h2>The map</h2><p class="lead">Eight lines, ${lessons.length} stops. Go in order the first time, because each stop uses the one before it.</p><p class="prog" hidden><span class="bar"><i></i></span><b></b></p></div>
+<section id="map" class="map"><div class="wrap"><h2>The map</h2><p class="lead">Nine lines, ${lessons.length} stops. Go in order the first time, because each stop uses the one before it.</p><p class="prog" hidden><span class="bar"><i></i></span><b></b></p></div>
 ${momo.replace('class="momo"','class="momo hopper"')}${lines.map(ln=>`<section class="line" style="--c:${ln.color}"><div class="wrap"><div class="lh"><h3>${e(ln.name)}</h3><p>${e(ln.about)}</p></div><ol>${lessons.filter(l=>l.line===ln.id).map(l=>`<li data-stop="${l.id}"><a href="#${l.id}"><span class="dot"></span><span><b>${e(l.title)}</b><span class="s">${e(l.one)}</span></span></a></li>`).join('')}</ol></div></section>`).join('')}
 </section>
+<section id="jobs" class="jobs"><div class="wrap"><h2>Who does what</h2><p class="lead">${jobs.length} jobs behind the apps you use, in plain words. No coding needed to follow along.</p>
+<div class="relay"><h3 class="eh">One small button, eight people</h3><p>MomoRush adds an “Order Again” button. Here is everyone’s part.</p><ol>${relay.map(([id,t])=>`<li style="--c:${jc(J(id))}"><a href="#${id}">${portrait(id)}<span><b>${e(J(id).title)}</b>${e(t)}</span></a></li>`).join('')}</ol><p class="small">In a small company, two or three people play all of these parts. Bigger ones split them up, and names differ from place to place.</p></div>
+<div class="pick"><h3 class="eh">Which one might suit you?</h3><p>Tap up to three things you enjoy.</p><div class="chips">${fun.map(([k,t])=>`<button type="button" aria-pressed="false" data-k="${k}">${e(t)}</button>`).join('')}</div><p class="pr" aria-live="polite"></p></div>
+<h3 class="eh">All ${jobs.length} jobs</h3>
+${groups.map(g=>`<div class="jg" style="--c:${g.color}"><h4>${e(g.name)}</h4><p>${e(g.about)}</p><ol>${jobs.filter(j=>j.g===g.id).map(j=>`<li><a href="#${j.id}" data-fun="${j.fun.join(' ')}">${portrait(j.id)}<b>${e(j.title)}</b><span>${e(j.one)}</span></a></li>`).join('')}</ol></div>`).join('')}</div></section>
+<section id="code" class="guides codes"><div class="wrap"><h2>AI can write the code. Can you check it?</h2><p class="lead">You do not need to out-type a machine. You need to understand what it made, and know where mistakes like to hide.</p>
+<ol>${codePages.map(([id,t,s],i)=>`<li style="--c:${CC}"><a href="#${id}">${portrait(id)}<b>${i+1}. ${e(t)}</b><span>${e(s)}</span>${i==0?`<i class="gp" data-g="learn-code">${K.path.length} steps</i>`:''}</a></li>`).join('')}</ol>
+<div class="why">${K.facts.map(([n,t,u,l])=>`<p><b>${e(n)}</b> ${e(t)} <a href="${u}" target="_blank" rel="noopener">${e(l)}</a></p>`).join('')}</div></div></section>
 <section id="guides" class="guides"><div class="wrap"><h2>Now make something</h2><p class="lead">Six beginner guides that build on each other. By the end you have your own small MomoRush page, live on the internet. Tick the steps as you go.</p>
 <ol>${guides.map((g,i)=>`<li style="--c:${g.color}"><a href="#${g.id}"><b>${i+1}. ${e(g.title)}</b><span>${e(g.short)}</span><i class="gp" data-g="${g.id}">${g.steps.length} steps</i></a></li>`).join('')}</ol></div></section>
 <section id="decoder" class="decoder"><div class="wrap"><h2>Meeting decoder</h2><p class="lead">Things people really say at work. Tap one to see what it means.</p>
@@ -114,6 +163,6 @@ ${meeting.map(([q,a,ids])=>`<details><summary>“${e(q)}”</summary><p>${e(a)}<
 <dl>${gloss.map(([w,d,id])=>`<div><dt>${e(w)}</dt><dd>${e(d)} <a href="#${id}">${e(T(id).title)}</a></dd></div>`).join('')}</dl><button type="button" class="more wm" hidden>Show all ${gloss.length} words</button></div></section>
 <footer><div class="wrap"><p>MomoRush is made up. The videos belong to their creators and open on YouTube. Your progress is saved on this device only.</p></div></footer>
 </div>
-${lessons.map(lessonHtml).join('')}${guides.map(guideHtml).join('')}
+${lessons.map(lessonHtml).join('')}${jobs.map(jobHtml).join('')}${codePages.map(codeHtml).join('')}${guides.map(guideHtml).join('')}
 </main><script>${fs.readFileSync('app.js','utf8')}</script></body></html>`;
 fs.writeFileSync('after-the-tap.html',html);console.log((html.length/1024|0)+'KB',gloss.length+' words');
