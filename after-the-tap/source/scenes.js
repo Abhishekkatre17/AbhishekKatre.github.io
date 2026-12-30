@@ -11,7 +11,7 @@ const wid=(t,s=17)=>[...t].reduce((n,c)=>n+(/[iljt.,!’:]/.test(c)?.36:/[mwMW]/
 // tag = tech word, dark pill. say = speech bubble, white.
 const tag=(x,y,t)=>{const w=wid(t)+22;x=Math.max(w/2+6,Math.min(474-w/2,x));return `<rect x="${x-w/2}" y="${y-15}" width="${w}" height="30" rx="15" fill="${K}"/>`+T(x,y+6,t,17,W)};
 const say=(x,y,t,tx,ty)=>{const w=wid(t,16)+24;x=Math.max(w/2+7,Math.min(473-w/2,x));return `<path d="M${x-7} ${y+13} L${tx} ${ty} L${x+9} ${y+13}" fill="#fff" ${o(3.5)}/><rect x="${x-w/2}" y="${y-17}" width="${w}" height="34" rx="12" fill="#fff" ${o(3.5)}/><path d="M${x-5} ${y+14}h12" stroke="#fff" stroke-width="6"/>`+T(x,y+6,t,16)};
-const face=(y,m)=>`<circle cx="-7" cy="${y}" r="2.6" fill="${K}"/><circle cx="7" cy="${y}" r="2.6" fill="${K}"/>`+(m==='o'?`<circle cx="0" cy="${y+9}" r="3.5" fill="${K}"/>`:m==='sad'?P(`M-5 ${y+11}q5 -5 10 0`,'none',3):P(`M-6 ${y+7}q6 6 12 0`,'none',3));
+const face=(y,m,d=0)=>`<g class="eye" style="--b:${d}s"><circle cx="-7" cy="${y}" r="2.6" fill="${K}"/><circle cx="7" cy="${y}" r="2.6" fill="${K}"/></g>`+(m==='o'?`<circle cx="0" cy="${y+9}" r="3.5" fill="${K}"/>`:m==='sad'?P(`M-5 ${y+11}q5 -5 10 0`,'none',3):P(`M-6 ${y+7}q6 6 12 0`,'none',3));
 const arm=(x,ex,ey,sh)=>`<path d="M${x} -64L${ex} ${ey}" stroke="${K}" stroke-width="15" stroke-linecap="round"/><path d="M${x} -64L${ex} ${ey}" stroke="${sh}" stroke-width="7.500" stroke-linecap="round"/>`;
 // person: feet at 0,0, about 125 tall
 const man=(x,y,p={})=>{const [sk,ha]=S[p.k||0],sh=p.c||PK;const long=p.long;return G(x,y,p.s||1,
@@ -21,9 +21,9 @@ const man=(x,y,p={})=>{const [sk,ha]=S[p.k||0],sh=p.c||PK;const long=p.long;retu
  C(0,-98,20,sk)+(long?`<path d="M-20 -101C-18 -122 18 -122 20 -101C8 -104 0 -108 -4 -113C-8 -106 -14 -103 -20 -101Z" fill="${ha}"/>`:p.chef?'':`<path d="M-21 -100C-22 -126 22 -126 21 -100C12 -104 4 -110 -2 -112C-8 -106 -14 -104 -21 -100Z" fill="${ha}" ${o(3)}/>`)+
  (p.chef?`<path d="M-17 -111V-123C-34 -128 -24 -148 -11 -142C-6 -154 9 -152 11 -142C26 -147 32 -128 17 -123V-111Z" fill="#fff" ${o()}/>`:'')+
  (p.cap?`<path d="M-21 -106C-20 -126 20 -126 21 -106H32" fill="${p.cap}" ${o()}/>`:'')+
- face(-97,p.m)+(p.L?arm(-19,p.L[0],p.L[1],sh):'')+(p.R?arm(19,p.R[0],p.R[1],sh):''),p.flip)};
+ face(-97,p.m,-(x*7%50)/10)+(p.L?arm(-19,p.L[0],p.L[1],sh):'')+(p.R?arm(19,p.R[0],p.R[1],sh):''),p.flip)};
 const bot=(x,y,p={})=>G(x,y,p.s||1,P('M0 -122V-134')+C(0,-138,5,YE)+P('M-10 -20V-3M10 -20V-3','none',9)+R(-26,-72,52,52,W,12)+C(0,-46,8,LI)+R(-30,-122,60,46,LI,14)+R(-21,-112,42,27,K,8,0)+
- `<circle cx="-9" cy="-101" r="3.600" fill="#fff"/><circle cx="9" cy="-101" r="3.600" fill="#fff"/><path d="M-7 -93q7 5 14 0" stroke="#fff" stroke-width="2.500" fill="none" stroke-linecap="round"/>`+(p.L?arm(-26,p.L[0],p.L[1],W):'')+(p.R?arm(26,p.R[0],p.R[1],W):''),p.flip);
+ `<g class="eye" style="--b:-${(x*3%40)/10}s"><circle cx="-9" cy="-101" r="3.600" fill="#fff"/><circle cx="9" cy="-101" r="3.600" fill="#fff"/></g><path d="M-7 -93q7 5 14 0" stroke="#fff" stroke-width="2.500" fill="none" stroke-linecap="round"/>`+(p.L?arm(-26,p.L[0],p.L[1],W):'')+(p.R?arm(26,p.R[0],p.R[1],W):''),p.flip);
 const dump=(x,y,s=1)=>G(x,y,s,`<path d="M0 -20C6 -17 18 -9 17 -2Q16 2 0 2T-17 -2C-18 -9 -6 -17 0 -20Z" fill="#fff" ${o(3)}/><path d="M0 -19L-6 -11M0 -19V-10M0 -19L6 -11" ${o(2)}/>`);
 const plate=(x,y,s=1)=>G(x,y,s,dump(-15,-3,.8)+dump(15,-3,.8)+dump(0,-9,.8)+`<path d="M-36 -2H36Q30 8 0 8T-36 -2Z" fill="${BL}" ${o(3.5)}/>`);
 const steam=(x,y)=>`<g class="steam">${P(`M${x-10} ${y}q-7 -9 0 -17t0 -17M${x+8} ${y}q-7 -9 0 -17t0 -17`,'none',3.5)}</g>`;

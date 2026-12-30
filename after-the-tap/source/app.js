@@ -1,26 +1,54 @@
 (function(){
 var D=document,R=D.documentElement,$=function(s,c){return (c||D).querySelector(s)},$$=function(s,c){return [].slice.call((c||D).querySelectorAll(s))};
+var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
 var done={};try{done=JSON.parse(localStorage.getItem('att-done')||'{}')||{}}catch(x){}
 var pages=$$('.lesson').map(function(l){return l.id}),ids=$$('.lesson:not(.guide)').map(function(l){return l.id});
 function paint(){
  var n=0;ids.forEach(function(i){var li=$('[data-stop="'+i+'"]');li.classList.toggle('isdone',!!done[i]);if(done[i])n++;
   var a=$('a',li),t=$('b',li).textContent;done[i]?a.setAttribute('aria-label',t+', done'):a.removeAttribute('aria-label')});
+ $$('.line').forEach(function(s){s.classList.toggle('full',!$('li:not(.isdone)',s))});
  var p=$('.prog');p.hidden=!n;$('i',p).style.width=n/ids.length*100+'%';$('b',p).textContent=nx0(n);
  var nx=ids.filter(function(i){return !done[i]})[0],s=$('#start');
  if(n){s.textContent=nx?'Continue: '+$('#h-'+nx).textContent:'Ride it again';s.setAttribute('href','#'+(nx||ids[0]))}
 }
 function nx0(n){return n===ids.length?'Whole map done. Nice.':n+' of '+ids.length+' done'}
+var V=window.ATTDATA,seenY={};
 function go(id,push){
+ if(push&&D.startViewTransition&&!calm&&!D.hidden){R.dataset.dir=pages.indexOf(id)>-1?'in':'out';D.startViewTransition(function(){move(id,push)})}else move(id,push)}
+function move(id,push){
  var el=D.getElementById(id);if(!el){id='home';el=D.getElementById(id)}
- var les=pages.indexOf(id)>-1;
+ var les=pages.indexOf(id)>-1,was=R.classList.contains('reading'),v=les?R.dataset.view:id==='home'?'home':(el.closest('[data-view]')||{dataset:{view:'home'}}).dataset.view;
  $$('.lesson.show').forEach(function(l){l.classList.remove('show')});
- R.classList.toggle('reading',les);
- if(les)el.classList.add('show');
+ R.classList.toggle('reading',les);R.dataset.view=v;
+ if(les){el.classList.add('show');v=el.matches('.tryp,#my-shortlist,#college-plan')||/^job-/.test(id)?'careers':el.matches('.guide')?'make':'learn'}
+ $$('[data-v]').forEach(function(x){if(x.dataset.v===v&&x.tagName==='A')x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
  if(push){try{history.pushState({id:id},'','#'+id)}catch(x){}}
- if(les||id==='home'){R.style.scrollBehavior='auto';window.scrollTo(0,0);R.style.scrollBehavior='';if(les)el.focus({preventScroll:true})}
- else el.scrollIntoView();
- ask();
+ var first=!les&&id!=='home'&&$('.homeview>[data-view="'+v+'"]');
+ if(les||id==='home'||el===first){R.style.scrollBehavior='auto';window.scrollTo(0,0);R.style.scrollBehavior='';if(les)el.focus({preventScroll:true})}
+ else{R.style.scrollBehavior='auto';el.scrollIntoView();R.style.scrollBehavior=''}
+ if(les){visited[id]=1;save('att-seen',visited)}
+ route();ask();read();
 }
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(x){}}
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(x){return d}}
+var visited=load('att-seen',{}),my=load('att-route',null);
+// personal route
+function stops2(){return my?V.routes[my.want].concat(V.extra[my.who]):[]}
+function route(){var s=stops2(),cur=$('.lesson.show'),i=cur?s.indexOf(cur.id):-1,bar=$('.rbar');bar.hidden=i<0;
+ if(i>-1){$('.rn2',bar).textContent='Your route, '+(i+1)+' of '+s.length;$('.rp',bar).style.transform='scaleX('+(i+1)/s.length+')';var a=$('a',bar),n=s[i+1];a.textContent=n?'Next: '+V.names[n]:'Finish';a.setAttribute('href','#'+(n||'route'))
+  var b=$('.done',cur);if(b){if(!b.dataset.t){b.dataset.t=b.textContent;b.dataset.n=b.dataset.next}b.textContent=n?'Got it, next: '+V.names[n]:'Got it, that was the last one';b.dataset.next=n||'route'}}
+ else if(cur){var c=$('.done',cur);if(c&&c.dataset.t){c.textContent=c.dataset.t;c.dataset.next=c.dataset.n}}
+ $('.rq').hidden=!!my;$('.myr').hidden=!my;if(!my)return;
+ var nx=s.filter(function(x){return !visited[x]})[0];
+ $('.myr ol').innerHTML=s.map(function(x,k){return '<li class="'+(visited[x]?'v':x===nx?'n':'')+'" style="--i:'+k+'"><a href="#'+x+'"><span></span>'+V.names[x]+'</a></li>'}).join('');
+ var g=$('.rgo');g.textContent=nx?(s.some(function(x){return visited[x]})?'Keep going: ':'Start with: ')+V.names[nx]:'All done. Look around the map';g.setAttribute('href','#'+(nx||'map'))}
+var pickR={};
+$$('.rq .chips button').forEach(function(b){b.onclick=function(){var g=b.closest('.chips'),w=g.classList.contains('w1')?'who':'want';$$('button',g).forEach(function(x){x.setAttribute('aria-pressed',x===b)});pickR[w]=b.dataset.k;
+ $('.q2').classList.toggle('on',!!pickR.who);if(pickR.who&&pickR.want){my=pickR;pickR={};save('att-route',my);route();var m=$('.myr');m.classList.add('fresh');var r=m.getBoundingClientRect();burst(r.left+r.width/2,r.top+60,26,170);$('.rgo').focus({preventScroll:true});if(r.top<60)m.scrollIntoView()}}});
+$('.rch').onclick=function(){my=null;try{localStorage.removeItem('att-route')}catch(x){}$$('.rq .chips button').forEach(function(x){x.setAttribute('aria-pressed','false')});$('.q2').classList.remove('on');route();$('.w1 button').focus()};
+// reading progress
+function read(){var h=R.scrollHeight-innerHeight;$('.rd').style.transform='scaleX('+(R.classList.contains('reading')&&h>0?Math.min(1,scrollY/h):0)+')'}
+addEventListener('scroll',read,{passive:true});
 D.addEventListener('click',function(ev){
  var a=ev.target.closest('a[href^="#"]');
  if(a){ev.preventDefault();go(a.getAttribute('href').slice(1),true);return}
@@ -30,11 +58,11 @@ D.addEventListener('click',function(ev){
  if(o){var q=o.closest('.quiz'),ok=o.dataset.i===q.dataset.a;
   $$('button',q).forEach(function(x){x.classList.remove('right','wrong')});
   $('[data-i="'+q.dataset.a+'"]',q).classList.add('right');if(!ok)o.classList.add('wrong');
+  if(!ok){o.classList.remove('shake');void o.offsetWidth;o.classList.add('shake')}
   $('.ans span',q).textContent=ok?'Yes. ':'Not quite. ';$('.ans',q).classList.add('show')}
 });
 window.addEventListener('popstate',function(){go(location.hash.slice(1)||'home',false)});
 // motion. Ideas from React Bits (letters that drop in, sparks on tap) and MotionSites (story moves as you scroll). Own code.
-var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
 var h1=$('.hero h1'),txt=h1.textContent,k=0;
 if(!calm){h1.setAttribute('aria-label',txt);h1.setAttribute('role','heading');h1.setAttribute('aria-level','1');h1.textContent='';
  txt.split(' ').forEach(function(w,j){if(j)h1.appendChild(D.createTextNode(' '));var o=D.createElement('span');o.className='wd';o.setAttribute('aria-hidden','true');
@@ -93,7 +121,7 @@ var gm=$('.game');if(gm){var gq=$$('.quiz',gm),gn=$('.gn',gm),gi=0,gs=function()
  gn.onclick=function(){gi=(gi+1)%gq.length;if(!gi)gq.forEach(function(q){$('.ans',q).classList.remove('show');$$('button',q).forEach(function(x){x.classList.remove('right','wrong')})});gs();gm.scrollIntoView()}}
 $('.ct').onclick=function(){$$('#check-ai .steps input').forEach(function(x){if(x.checked){x.checked=false;x.dispatchEvent(new Event('change'))}})};
 // job picker
-var chips=$$('.chips button'),jl=$$('.jg a'),pr=$('.pr');
+var chips=$$('#jobs .chips button'),jl=$$('.jg a'),pr=$('.pr');
 chips.forEach(function(c){c.onclick=function(){var on=c.getAttribute('aria-pressed')==='true',sel=chips.filter(function(x){return x.getAttribute('aria-pressed')==='true'});
  if(!on&&sel.length>2)sel[0].setAttribute('aria-pressed','false');c.setAttribute('aria-pressed',on?'false':'true');
  sel=chips.filter(function(x){return x.getAttribute('aria-pressed')==='true'}).map(function(x){return x.dataset.k});
@@ -110,5 +138,6 @@ function filt(){var v=f.value.trim().toLowerCase(),n=0;
  rows.forEach(function(r,i){var h=hit[i]&&(v||all||n<few);if(h)n++;r.hidden=!h});
  none.hidden=n>0;more.hidden=!!v||all}
 f.addEventListener('input',filt);more.addEventListener('click',function(){all=true;filt()});filt();
-paint();var h=location.hash.slice(1);if(h&&h!=='home')go(h,false);ask();
+window.ATT={burst:burst,calm:calm,route:route,go:go};
+paint();var h=location.hash.slice(1);go(h||'home',false);
 })();
