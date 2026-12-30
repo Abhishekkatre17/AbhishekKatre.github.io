@@ -11,7 +11,7 @@ const wid=(t,s=17)=>[...t].reduce((n,c)=>n+(/[iljt.,!’:]/.test(c)?.36:/[mwMW]/
 // tag = tech word, dark pill. say = speech bubble, white.
 const tag=(x,y,t)=>{const w=wid(t)+22;x=Math.max(w/2+6,Math.min(474-w/2,x));return `<rect x="${x-w/2}" y="${y-15}" width="${w}" height="30" rx="15" fill="${K}"/>`+T(x,y+6,t,17,W)};
 const say=(x,y,t,tx,ty)=>{const w=wid(t,16)+24;x=Math.max(w/2+7,Math.min(473-w/2,x));return `<path d="M${x-7} ${y+13} L${tx} ${ty} L${x+9} ${y+13}" fill="#fff" ${o(3.5)}/><rect x="${x-w/2}" y="${y-17}" width="${w}" height="34" rx="12" fill="#fff" ${o(3.5)}/><path d="M${x-5} ${y+14}h12" stroke="#fff" stroke-width="6"/>`+T(x,y+6,t,16)};
-const face=(y,m)=>`<circle cx="-7" cy="${y}" r="2.6" fill="${K}"/><circle cx="7" cy="${y}" r="2.6" fill="${K}"/>`+(m==='o'?`<circle cx="0" cy="${y+9}" r="3.5" fill="${K}"/>`:m==='sad'?P(`M-5 ${y+11}q5 -5 10 0`,'none',3):P(`M-6 ${y+7}q6 6 12 0`,'none',3));
+const face=(y,m,d=0)=>`<g class="eye" style="--b:${d}s"><circle cx="-7" cy="${y}" r="2.6" fill="${K}"/><circle cx="7" cy="${y}" r="2.6" fill="${K}"/></g>`+(m==='o'?`<circle cx="0" cy="${y+9}" r="3.5" fill="${K}"/>`:m==='sad'?P(`M-5 ${y+11}q5 -5 10 0`,'none',3):P(`M-6 ${y+7}q6 6 12 0`,'none',3));
 const arm=(x,ex,ey,sh)=>`<path d="M${x} -64L${ex} ${ey}" stroke="${K}" stroke-width="15" stroke-linecap="round"/><path d="M${x} -64L${ex} ${ey}" stroke="${sh}" stroke-width="7.500" stroke-linecap="round"/>`;
 // person: feet at 0,0, about 125 tall
 const man=(x,y,p={})=>{const [sk,ha]=S[p.k||0],sh=p.c||PK;const long=p.long;return G(x,y,p.s||1,
@@ -21,9 +21,9 @@ const man=(x,y,p={})=>{const [sk,ha]=S[p.k||0],sh=p.c||PK;const long=p.long;retu
  C(0,-98,20,sk)+(long?`<path d="M-20 -101C-18 -122 18 -122 20 -101C8 -104 0 -108 -4 -113C-8 -106 -14 -103 -20 -101Z" fill="${ha}"/>`:p.chef?'':`<path d="M-21 -100C-22 -126 22 -126 21 -100C12 -104 4 -110 -2 -112C-8 -106 -14 -104 -21 -100Z" fill="${ha}" ${o(3)}/>`)+
  (p.chef?`<path d="M-17 -111V-123C-34 -128 -24 -148 -11 -142C-6 -154 9 -152 11 -142C26 -147 32 -128 17 -123V-111Z" fill="#fff" ${o()}/>`:'')+
  (p.cap?`<path d="M-21 -106C-20 -126 20 -126 21 -106H32" fill="${p.cap}" ${o()}/>`:'')+
- face(-97,p.m)+(p.L?arm(-19,p.L[0],p.L[1],sh):'')+(p.R?arm(19,p.R[0],p.R[1],sh):''),p.flip)};
+ face(-97,p.m,-(x*7%50)/10)+(p.L?arm(-19,p.L[0],p.L[1],sh):'')+(p.R?arm(19,p.R[0],p.R[1],sh):''),p.flip)};
 const bot=(x,y,p={})=>G(x,y,p.s||1,P('M0 -122V-134')+C(0,-138,5,YE)+P('M-10 -20V-3M10 -20V-3','none',9)+R(-26,-72,52,52,W,12)+C(0,-46,8,LI)+R(-30,-122,60,46,LI,14)+R(-21,-112,42,27,K,8,0)+
- `<circle cx="-9" cy="-101" r="3.600" fill="#fff"/><circle cx="9" cy="-101" r="3.600" fill="#fff"/><path d="M-7 -93q7 5 14 0" stroke="#fff" stroke-width="2.500" fill="none" stroke-linecap="round"/>`+(p.L?arm(-26,p.L[0],p.L[1],W):'')+(p.R?arm(26,p.R[0],p.R[1],W):''),p.flip);
+ `<g class="eye" style="--b:-${(x*3%40)/10}s"><circle cx="-9" cy="-101" r="3.600" fill="#fff"/><circle cx="9" cy="-101" r="3.600" fill="#fff"/></g><path d="M-7 -93q7 5 14 0" stroke="#fff" stroke-width="2.500" fill="none" stroke-linecap="round"/>`+(p.L?arm(-26,p.L[0],p.L[1],W):'')+(p.R?arm(26,p.R[0],p.R[1],W):''),p.flip);
 const dump=(x,y,s=1)=>G(x,y,s,`<path d="M0 -20C6 -17 18 -9 17 -2Q16 2 0 2T-17 -2C-18 -9 -6 -17 0 -20Z" fill="#fff" ${o(3)}/><path d="M0 -19L-6 -11M0 -19V-10M0 -19L6 -11" ${o(2)}/>`);
 const plate=(x,y,s=1)=>G(x,y,s,dump(-15,-3,.8)+dump(15,-3,.8)+dump(0,-9,.8)+`<path d="M-36 -2H36Q30 8 0 8T-36 -2Z" fill="${BL}" ${o(3.5)}/>`);
 const steam=(x,y)=>`<g class="steam">${P(`M${x-10} ${y}q-7 -9 0 -17t0 -17M${x+8} ${y}q-7 -9 0 -17t0 -17`,'none',3.5)}</g>`;
@@ -124,8 +124,25 @@ rag:['A robot opens the policy file before answering a refund question',
  say(86,28,'Can I get a refund?',66,104)+say(196,74,'Page 4 says yes',226,106)+tag(410,62,'Your documents')+tag(312,210,'Found page')+tag(236,256,'LLM')],
 training:['A chef teaches a robot by showing examples of good replies on a board',
  R(126,34,212,124,'#2F6B52',6)+T(232,60,'Good replies',16,YE)+T(140,88,'“Momos on the way!”',15,W,'start')+T(140,112,'“Extra chutney? Done.”',15,W,'start')+T(140,136,'“Sorry! Fixing it now.”',15,W,'start')+
- man(94,232,{chef:1,k:1,c:W,R:[34,-88]})+bot(408,232,{L:[-40,-52]})+R(300,184,94,12,W,4)+P('M312 196V230M382 196V230')+page(322,166,40,18,1)+tag(214,184,'Your examples')+tag(408,72,'Base model')+tag(94,256,'Fine-tuning')]
+ man(94,232,{chef:1,k:1,c:W,R:[34,-88]})+bot(408,232,{L:[-40,-52]})+R(300,184,94,12,W,4)+P('M312 196V230M382 196V230')+page(322,166,40,18,1)+tag(214,184,'Your examples')+tag(408,72,'Base model')+tag(94,256,'Fine-tuning')],
+'how-llms':['A robot waiter reads half a sentence and weighs up which word comes next',
+ man(60,232,{k:1,c:YE,long:1,R:[36,-60]})+say(112,30,'One plate of steamed…',64,104)+bot(196,232,{R:[48,-66]})+R(268,70,196,126,W,6)+
+ [['momos',116,GR,96],['rice',50,YE,126],['corn',28,OR,156],['shoes',5,PK,186]].map(([t,w,c,y])=>T(328,y-3,t,16,K,'end')+R(338,y-17,w,16,c,3,3)).join('')+tag(366,62,'Next word?')+tag(196,256,'LLM')],
+'model-school':['A robot reads a tower of books, then a chef tastes its cooking and gives a thumbs up',
+ books(18,232,7,60)+books(26,172,6,52)+bot(180,232,{L:[-46,-52]})+P('M236 40V226','none',4)+bot(300,232,{R:[42,-52]})+plate(362,178,.9)+man(424,232,{chef:1,k:2,c:W,L:[-38,-70]})+say(396,42,'This one is better',420,72)+
+ tag(110,256,'1. Read a lot')+tag(360,256,'2. Get feedback')],
+'context':['A robot waiter with a tray holding house rules, the chat so far, and a new message',
+ bot(74,232,{R:[60,-52]})+R(126,176,330,14,OR,5)+P('M160 190V232M422 190V232')+page(140,104,68,70,4,YE)+page(222,86,68,88,6,W)+page(304,118,60,56,3,BL)+page(378,132,64,42,2,PK)+
+ tag(172,76,'House rules')+tag(292,54,'Chat so far')+tag(334,220,'Context window')+tag(412,97,'Your message')+tag(74,256,'Model')],
+'agent-run':['A robot writes a slip, a runner carries it to a shop and brings the answer back',
+ bot(76,232,{R:[50,-58]})+page(118,146,38,40,2,YE)+man(262,226,{k:0,c:GR,cap:OR,L:[-46,-60],R:[46,-60]})+arrow(164,140,212,140)+arrow(212,206,150,206)+shop(352,112,112,120,'Shop 12',PK)+R(384,172,48,60,BL,3)+arrow(312,158,344,158)+
+ say(110,34,'Is Shop 12 open?',80,86)+say(286,66,'Yes, till 9!',264,100)+tag(76,256,'Model')+tag(262,256,'Program')+tag(408,256,'Tool')],
+'ai-system':['A robot works between two checkpoints, with an order book behind it',
+ man(40,232,{k:1,c:BL,long:1,s:.9,R:[32,-60]})+[116,356].map(x=>R(x,112,16,120,OR,3)+R(x-12,96,40,26,YE,5)+tick(x+8,110)).join('')+bot(240,232,{L:[-48,-62],R:[48,-62]})+page(162,142,36,34,2)+page(286,142,36,34,2,GR)+
+ arrow(76,190,108,190)+arrow(376,190,408,190)+man(442,232,{k:3,c:PK,s:.9})+R(196,28,88,40,W,4)+T(240,54,'Order 482',15)+P('M240 68V84','none',4)+tag(116,76,'Check in')+tag(364,76,'Check out')+tag(240,256,'Model')+tag(442,256,'Human help')]
 };
+const art=require('./jobs-art.js')({R,P,C,T,man,bot,plate,pot,page,tick,phone,dump,arrow,K,W,PK,OR,YE,BL,GR,LI,BR,o});
+exports.portrait=id=>{if(!art[id])throw Error('art '+id);return `<svg class="scene pt" viewBox="0 0 240 170" aria-hidden="true"><rect width="240" height="150" class="wall"/><rect y="150" width="240" height="20" class="floor"/><path d="M0 150H240" ${o()}/>${art[id]}</svg>`};
 exports.scene=id=>{const s=scenes[id];if(!s)throw Error('scene '+id);return `<svg class="scene" viewBox="0 0 480 280" role="img" aria-label="${s[0]}"><rect width="480" height="232" class="wall"/><rect y="232" width="480" height="48" class="floor"/><path d="M0 232H480" ${o()}/>${s[1]}</svg>`};
 exports.strip=[
  ['internet','Riya is hungry','She is on her sofa and taps Order. Her tap speeds down a road called the internet, all the way to MomoRush.'],
